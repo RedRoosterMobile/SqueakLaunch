@@ -1,7 +1,7 @@
 # Squeak Launch
 
 A grid-based puzzle game where you place directional arrows to guide mice into rockets while keeping cats away.
-It's inspired by the classic "mice, cats and rockets" arcade puzzlers. All names, visuals and levels are original, and every graphic is drawn at runtime with Phaser Graphics, so there are no external graphics or services.
+It's inspired by the classic "mice, cats and rockets" arcade puzzlers. All names, visuals and levels are original, and the board is drawn at runtime with Phaser Graphics. The title illustration is bundled locally.
 
 Built with **Phaser 4.2.1**, plain JavaScript ES modules and **Vite 8**, on **Node.js 26**.
 
@@ -22,7 +22,15 @@ Other scripts:
 | `npm run preview` | Serve the production build locally              |
 | `npm test`        | Run the simulation/validation tests (`node --test`, no Phaser needed) |
 
+## Link previews
+
+Open Graph previews use `https://redroostermobile.com/chuchu/` by default. To host the game elsewhere, set `VITE_SITE_URL` to the new public directory before building.
+
 ## How to play
+
+Choose **Start Game** or press Enter or Space on the title screen to open the first puzzle.
+
+English is the default. Use the **EN / DE** flag button in the header to switch between English and German at any time. The browser remembers your choice when local storage is available.
 
 Every level is a 12 × 9 grid. Mice and cats walk on their own, and you can't control them directly. Before pressing **Start**, place arrows from your limited inventory so that every mouse reaches a rocket.
 
@@ -64,6 +72,9 @@ Play states are **Placement → Running ⇄ Paused → Won / Lost**. You can onl
 4. **Cat Detour**: a cat races down a corridor toward the rocket. Use an arrow to park it in a side pocket while the mice take the long way.
 5. **Guarded Core**: the level 2 maze again, but a cat now prowls the inner ring and will follow your arrows into the rocket unless you pin it down.
 6. **Rush Hour**: three mice, two cats and two rockets. Needs at least 4 well-placed arrows.
+7. **Double Take** brings four mice in from opposite corners while two cats race for the rockets.
+8. **Corkscrew** sends three mice through nested loops with a cat on each loop.
+9. **Four Corners** gives you four arrows to guide six mice past two cats and into the central rockets.
 
 ## Audio
 

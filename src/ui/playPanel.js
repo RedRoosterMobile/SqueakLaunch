@@ -1,3 +1,4 @@
+import { language, t, directions } from '../i18n.js';
 // Play-mode sidebar: level selector, run controls, arrow inventory.
 import { $, $$, el } from './dom.js';
 import { PlayState } from '../core/session.js';
@@ -13,9 +14,10 @@ export function bindPlayPanel(app) {
   const backToEditor = $('#btn-back-to-editor');
   const toolButtons = $$('#inventory [data-tool]');
 
-  select.replaceChildren(...app.levels.map((l, i) => el('option', { value: String(i), textContent: `${i + 1}. ${l.name}` })));
-  const customOption = el('option', { value: 'custom', textContent: '★ Your draft (testing)', disabled: true });
-  select.append(customOption);
+  let lastLanguage;
+  const options = app.levels.map((_, i) => el('option', { value: String(i) }));
+  const customOption = el('option', { value: 'custom', disabled: true });
+  select.replaceChildren(...options, customOption);
   select.addEventListener('change', () => {
     if (select.value !== 'custom') app.loadLevel(Number(select.value));
     select.blur();
@@ -31,11 +33,16 @@ export function bindPlayPanel(app) {
   function refresh() {
     panel.hidden = app.mode !== 'play';
     if (panel.hidden) return;
+    if (language !== lastLanguage) {
+      options.forEach((option, i) => { option.textContent = `${i + 1}. ${t(app.levels[i].name)}`; });
+      customOption.textContent = t('★ Your draft (testing)');
+      lastLanguage = language;
+    }
     const s = app.session;
     select.value = app.playtest ? 'custom' : String(app.levelIndex);
     customOption.hidden = !app.playtest;
 
-    startBtn.textContent = { [PlayState.RUNNING]: 'Pause', [PlayState.PAUSED]: 'Resume' }[s.state] ?? 'Start';
+    startBtn.textContent = t({ [PlayState.RUNNING]: 'Pause', [PlayState.PAUSED]: 'Resume' }[s.state] ?? 'Start');
     startBtn.disabled = s.isFinished;
     clearBtn.disabled = !s.canEditArrows || s.layout.placedCount === 0;
     resetBtn.disabled = s.state === PlayState.PLACEMENT && s.sim.tick === 0;
@@ -50,7 +57,7 @@ export function bindPlayPanel(app) {
         const n = s.layout.inventory[tool];
         $('.count', b).textContent = String(n);
         b.classList.toggle('depleted', n === 0);
-        b.title = `${tool} arrows: ${n} left`;
+        b.title = t(`${tool} arrows: ${n} left`, `Pfeile nach ${directions[tool]}: ${n} übrig`);
       }
     }
   }

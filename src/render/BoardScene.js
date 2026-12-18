@@ -1,3 +1,4 @@
+import { t } from '../i18n.js';
 // Phaser scene that renders the board for both Play and Editor modes and forwards pointer input.
 // It reads state from the app controller; it never changes gameplay rules itself.
 import * as Phaser from 'phaser';
@@ -208,13 +209,13 @@ export class BoardScene extends Phaser.Scene {
       const m = sim.mice.find((mm) => mm.id === id);
       this.lossMarkers.push({ x: m.x, y: m.y });
       this.burst(m.x, m.y, COLORS.hoverBad, 14);
-      this.floatText(m.x, m.y, 'CHOMP!', '#ff3355');
+      this.floatText(m.x, m.y, t('CHOMP!'), '#ff3355');
     }
     for (const id of events.catsInRocket) {
       const c = sim.cats.find((cc) => cc.id === id);
       this.lossMarkers.push({ x: c.x, y: c.y });
       this.burst(c.x, c.y, COLORS.catBody, 14);
-      this.floatText(c.x, c.y, 'HIJACKED!', '#ff7b22');
+      this.floatText(c.x, c.y, t('HIJACKED!'), '#ff7b22');
     }
     const cam = this.cameras.main;
     if (events.outcome === 'won') {

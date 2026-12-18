@@ -1,3 +1,4 @@
+import { language, t, germanHints, victoryText } from '../i18n.js';
 // Board header (title, state, saved count), toast line and the win/loss overlay.
 import { $, el } from './dom.js';
 import { PlayState } from '../core/session.js';
@@ -25,10 +26,10 @@ export function bindStage(app) {
   let toastTimer = 0;
   let overlayKey = '';
 
-  const button = (label, onClick, cls = '') => el('button', { className: `btn ${cls}`, textContent: label, onclick: onClick });
+  const button = (label, onClick, cls = '') => el('button', { className: `btn ${cls}`, textContent: t(label), onclick: onClick });
 
   function toast(message, tone = '') {
-    toastEl.textContent = message;
+    toastEl.textContent = t(message);
     toastEl.className = tone;
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
@@ -39,17 +40,17 @@ export function bindStage(app) {
 
   function renderOverlay() {
     const s = app.session;
-    const key = app.mode === 'play' && s.isFinished ? `${s.state}:${app.levelIndex}:${app.playtest}` : '';
+    const key = app.mode === 'play' && s.isFinished ? `${language}:${s.state}:${app.levelIndex}:${app.playtest}` : '';
     if (key === overlayKey) return;
     overlayKey = key;
     overlay.hidden = !key;
     if (!key) return;
     const won = s.state === PlayState.WON;
     card.classList.toggle('lost', !won);
-    resultTitle.textContent = won ? 'LIFTOFF!' : 'MISSION FAILED';
+    resultTitle.textContent = t(won ? 'LIFTOFF!' : 'MISSION FAILED');
     resultText.textContent = won
-      ? `${s.sim.mice.length === 1 ? 'The mouse is' : `All ${s.sim.mice.length} mice are`} safe — solved with ${s.layout.placedCount} arrow${s.layout.placedCount === 1 ? '' : 's'}.`
-      : s.sim.lossReason;
+      ? victoryText(s.sim.mice.length, s.layout.placedCount)
+      : t(s.sim.lossReason);
     const hasNext = !app.playtest && app.levelIndex < app.levels.length - 1;
     const btns = [];
     if (won && hasNext) btns.push(button('Next Level ▶', () => app.nextLevel(), 'primary'));
@@ -62,22 +63,22 @@ export function bindStage(app) {
 
   function refresh() {
     const isPlay = app.mode === 'play';
-    badge.textContent = isPlay ? (app.playtest ? 'PLAYTEST' : 'PLAY MODE') : 'EDITOR';
+    badge.textContent = t(isPlay ? (app.playtest ? 'PLAYTEST' : 'PLAY MODE') : 'EDITOR');
     badge.classList.toggle('editor', !isPlay);
     if (isPlay) {
       const s = app.session;
-      title.textContent = app.playtest ? `${s.level.name} (test)` : `${app.levelIndex + 1}. ${s.level.name}`;
-      pill.textContent = STATE_LABEL[s.state];
+      title.textContent = app.playtest ? `${s.level.name} (${t('test', 'Test')})` : `${app.levelIndex + 1}. ${t(s.level.name)}`;
+      pill.textContent = t(STATE_LABEL[s.state]);
       pill.className = `pill ${s.state}`;
       saved.hidden = false;
-      saved.textContent = `🐭 ${s.sim.savedCount} / ${s.sim.mice.length} saved`;
+      saved.textContent = `🐭 ${s.sim.savedCount} / ${s.sim.mice.length} ${t('saved', 'gerettet')}`;
     } else {
-      title.textContent = `✎ ${app.editor.name || 'Untitled'}`;
-      pill.textContent = app.editor.dirty ? 'UNSAVED' : 'EDITING';
+      title.textContent = `✎ ${app.editor.name || t('Untitled')}`;
+      pill.textContent = t(app.editor.dirty ? 'UNSAVED' : 'EDITING');
       pill.className = 'pill editing';
       saved.hidden = true;
     }
-    const hint = isPlay && !app.playtest ? app.hints[app.levelIndex] : '';
+    const hint = isPlay && !app.playtest ? t(app.hints[app.levelIndex], germanHints[app.levelIndex]) : '';
     hintEl.textContent = hint ?? '';
     hintEl.hidden = !hint;
     renderOverlay();

@@ -83,7 +83,7 @@ export class EditorState {
     return normalizeLevel(level);
   }
 
-  validate() {
-    return validateLevel(this.toLevel());
+  validate(translate) {
+    return validateLevel(this.toLevel(), translate);
   }
 }

@@ -1,3 +1,4 @@
+import { t } from '../i18n.js';
 // Native <dialog> based modals: confirm, export, import. Escape closes them natively.
 import { $, el } from './dom.js';
 import { serializeLevel, parseLevelJson } from '../core/level.js';
@@ -11,7 +12,7 @@ export function isDialogOpen() {
 /** Resolves true if the user confirms discarding the draft. */
 export function confirmDiscard(text) {
   const dialog = $('#confirm-dialog');
-  $('#confirm-text').textContent = text;
+  $('#confirm-text').textContent = t(text);
   dialog.returnValue = 'cancel';
   dialog.showModal();
   return new Promise((resolve) => {
@@ -21,8 +22,8 @@ export function confirmDiscard(text) {
 
 function setupJsonDialog({ title, hint, text, readOnly, showFile }) {
   const dialog = jsonDialog();
-  $('#json-title').textContent = title;
-  $('#json-hint').textContent = hint;
+  $('#json-title').textContent = t(title);
+  $('#json-hint').textContent = t(hint);
   const textarea = $('#json-text');
   textarea.value = text;
   textarea.readOnly = readOnly;
@@ -36,11 +37,11 @@ function setupJsonDialog({ title, hint, text, readOnly, showFile }) {
 
 function setMessage(text, tone = '') {
   const msg = $('#json-msg');
-  msg.textContent = text;
+  msg.textContent = t(text);
   msg.className = `dialog-msg ${tone}`;
 }
 
-const button = (label, cls, onClick) => el('button', { type: 'button', className: `btn ${cls}`, textContent: label, onclick: onClick });
+const button = (label, cls, onClick) => el('button', { type: 'button', className: `btn ${cls}`, textContent: t(label), onclick: onClick });
 
 const slug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'level';
 
@@ -114,11 +115,11 @@ export function openImportDialog(onImport, onError = () => {}) {
       setMessage('Paste some JSON or choose a file first.', 'bad');
       return;
     }
-    const result = parseLevelJson(textarea.value);
+    const result = parseLevelJson(textarea.value, t);
     if (!result.ok) {
       onError();
       errorsList.replaceChildren(...result.errors.map((e) => el('li', { textContent: e })));
-      setMessage(`Import failed (${result.errors.length} problem${result.errors.length === 1 ? '' : 's'}). Your current draft is unchanged.`, 'bad');
+      setMessage(t(`Import failed (${result.errors.length} problem${result.errors.length === 1 ? '' : 's'}). Your current draft is unchanged.`, `Import fehlgeschlagen (${result.errors.length} Fehler). Dein Entwurf bleibt unverändert.`), 'bad');
       return;
     }
     errorsList.replaceChildren();

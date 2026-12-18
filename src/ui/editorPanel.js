@@ -1,3 +1,4 @@
+import { language, t } from '../i18n.js';
 // Editor sidebar: palette, direction pickers, metadata fields, file actions, live validation.
 import { $, $$, el } from './dom.js';
 import { confirmDiscard, openExportDialog, openImportDialog } from './dialogs.js';
@@ -53,12 +54,13 @@ export function bindEditorPanel(app) {
     openImportDialog(async (level) => {
       if (app.editor.dirty && !(await confirmDiscard('Importing will replace your unsaved draft.'))) return false;
       app.importLevel(level);
-      app.ui.toast(`Imported "${level.name}".`, 'good');
+      app.ui.toast(t(`Imported "${level.name}".`, `„${level.name}“ importiert.`), 'good');
       return true;
     }, () => app.playSfx('error'));
   });
   $('#btn-to-play').addEventListener('click', () => app.returnToPlay());
 
+  let lastLanguage;
   let lastRevision = -1;
   function refresh() {
     panel.hidden = app.mode !== 'editor';
@@ -75,17 +77,18 @@ export function bindEditorPanel(app) {
       if (document.activeElement !== input) input.value = Number.isFinite(v) ? String(v) : '';
       input.classList.toggle('invalid', !(Number.isInteger(v) && v >= 0 && v <= 99));
     }
-    if (editor.revision === lastRevision && status.dataset.dirty === String(editor.dirty)) return;
+    if (lastLanguage === language && editor.revision === lastRevision && status.dataset.dirty === String(editor.dirty)) return;
+    lastLanguage = language;
     lastRevision = editor.revision;
     status.dataset.dirty = String(editor.dirty);
-    const result = editor.validate();
+    const result = editor.validate(t);
     const nodes = [];
-    if (result.ok) nodes.push(el('div', { className: 'ok', textContent: '✔ Valid level — ready to test or export.' }));
+    if (result.ok) nodes.push(el('div', { className: 'ok', textContent: t('✔ Valid level — ready to test or export.') }));
     else {
-      nodes.push(el('div', { textContent: 'Draft is incomplete (editing is fine):' }));
+      nodes.push(el('div', { textContent: t('Draft is incomplete (editing is fine):') }));
       nodes.push(el('ul', {}, ...result.errors.map((e) => el('li', { textContent: e }))));
     }
-    if (editor.dirty) nodes.push(el('div', { className: 'dirty', textContent: '● Unsaved changes (export to save)' }));
+    if (editor.dirty) nodes.push(el('div', { className: 'dirty', textContent: t('● Unsaved changes (export to save)') }));
     status.replaceChildren(...nodes);
   }
 

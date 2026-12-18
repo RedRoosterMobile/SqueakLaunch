@@ -8,7 +8,7 @@ const ARROW_KEYS = { 1: 'up', 2: 'right', 3: 'down', 4: 'left' };
 export function bindKeyboard(app) {
   document.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (isDialogOpen() || isTypingTarget(e.target)) return;
+    if ((e.target.id === 'language' && e.key === ' ') || isDialogOpen() || isTypingTarget(e.target)) return;
     if (app.mode !== 'play') return;
     const key = e.key.toLowerCase();
     if (ARROW_KEYS[key]) app.selectPlayTool(ARROW_KEYS[key]);

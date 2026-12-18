@@ -42,6 +42,7 @@ export function serializeLevel(level) {
   return JSON.stringify(normalizeLevel(level), null, 2);
 }
 
+const englishOnly = (text) => text;
 const isPlainObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isNonNegInt = (v) => Number.isInteger(v) && v >= 0;
 
@@ -49,51 +50,81 @@ const isNonNegInt = (v) => Number.isInteger(v) && v >= 0;
  * Structural validation. Returns { ok, errors: string[], level } where `level`
  * is a normalized copy when ok. Does not check solvability.
  */
-export function validateLevel(raw) {
+export function validateLevel(raw, translate = englishOnly) {
   const errors = [];
   if (!isPlainObject(raw)) {
-    return { ok: false, errors: ['Level must be a JSON object.'], level: null };
+    return { ok: false, errors: [translate('Level must be a JSON object.', 'Das Level muss ein JSON-Objekt sein.')], level: null };
   }
   if (raw.version !== LEVEL_FORMAT_VERSION) {
-    errors.push(`Unsupported version ${JSON.stringify(raw.version)}; expected "version": ${LEVEL_FORMAT_VERSION}.`);
+    errors.push(translate(
+      `Unsupported version ${JSON.stringify(raw.version)}; expected "version": ${LEVEL_FORMAT_VERSION}.`,
+      `Unbekannte Version ${JSON.stringify(raw.version)}. Erwartet wird "version": ${LEVEL_FORMAT_VERSION}.`,
+    ));
   }
   if (typeof raw.name !== 'string' || raw.name.trim() === '') {
-    errors.push('"name" must be a non-empty string.');
+    errors.push(translate(
+      '"name" must be a non-empty string.',
+      `"name" muss eine nicht leere Zeichenkette sein.`,
+    ));
   } else if (raw.name.length > 60) {
-    errors.push('"name" must be 60 characters or fewer.');
+    errors.push(translate(
+      '"name" must be 60 characters or fewer.',
+      `"name" darf höchstens 60 Zeichen lang sein.`,
+    ));
   }
   if (raw.width !== GRID_WIDTH || raw.height !== GRID_HEIGHT) {
-    errors.push(`Grid must be ${GRID_WIDTH}x${GRID_HEIGHT} ("width": ${GRID_WIDTH}, "height": ${GRID_HEIGHT}); got ${JSON.stringify(raw.width)}x${JSON.stringify(raw.height)}.`);
+    errors.push(translate(
+      `Grid must be ${GRID_WIDTH}x${GRID_HEIGHT} ("width": ${GRID_WIDTH}, "height": ${GRID_HEIGHT}); got ${JSON.stringify(raw.width)}x${JSON.stringify(raw.height)}.`,
+      `Das Spielfeld muss ${GRID_WIDTH} × ${GRID_HEIGHT} Felder groß sein ("width": ${GRID_WIDTH}, "height": ${GRID_HEIGHT}). Angegeben ist ${JSON.stringify(raw.width)} × ${JSON.stringify(raw.height)}.`,
+    ));
   }
 
   const occupied = new Map(); // key -> label of first occupant
   const checkList = (field, withDirection) => {
     const list = raw[field];
     if (!Array.isArray(list)) {
-      errors.push(`"${field}" must be an array.`);
+      errors.push(translate(
+        `"${field}" must be an array.`,
+        `"${field}" muss ein Array sein.`,
+      ));
       return;
     }
     list.forEach((item, i) => {
       const label = `${field}[${i}]`;
       if (!isPlainObject(item)) {
-        errors.push(`${label} must be an object like {"x": 0, "y": 0${withDirection ? ', "direction": "up"' : ''}}.`);
+        errors.push(translate(
+          `${label} must be an object like {"x": 0, "y": 0${withDirection ? ', "direction": "up"' : ''}}.`,
+          `${label} muss ein Objekt wie {"x": 0, "y": 0${withDirection ? ', "direction": "up"' : ''}} sein.`,
+        ));
         return;
       }
       const { x, y } = item;
       if (!Number.isInteger(x) || !Number.isInteger(y)) {
-        errors.push(`${label} needs integer "x" and "y" (got ${JSON.stringify(x)}, ${JSON.stringify(y)}).`);
+        errors.push(translate(
+          `${label} needs integer "x" and "y" (got ${JSON.stringify(x)}, ${JSON.stringify(y)}).`,
+          `${label} braucht ganze Zahlen für "x" und "y" (angegeben: ${JSON.stringify(x)}, ${JSON.stringify(y)}).`,
+        ));
         return;
       }
       if (x < 0 || y < 0 || x >= GRID_WIDTH || y >= GRID_HEIGHT) {
-        errors.push(`${label} at (${x}, ${y}) is out of bounds; x must be 0-${GRID_WIDTH - 1}, y must be 0-${GRID_HEIGHT - 1}.`);
+        errors.push(translate(
+          `${label} at (${x}, ${y}) is out of bounds; x must be 0-${GRID_WIDTH - 1}, y must be 0-${GRID_HEIGHT - 1}.`,
+          `${label} bei (${x}, ${y}) liegt außerhalb des Spielfelds. Für x gilt 0–${GRID_WIDTH - 1}, für y 0–${GRID_HEIGHT - 1}.`,
+        ));
         return;
       }
       if (withDirection && !isDirection(item.direction)) {
-        errors.push(`${label} has invalid direction ${JSON.stringify(item.direction)}; use one of ${DIRECTIONS.join(', ')}.`);
+        errors.push(translate(
+          `${label} has invalid direction ${JSON.stringify(item.direction)}; use one of ${DIRECTIONS.join(', ')}.`,
+          `${label} hat eine ungültige Richtung (${JSON.stringify(item.direction)}). Erlaubt sind ${DIRECTIONS.join(', ')}.`,
+        ));
       }
       const k = cellKey(x, y);
       if (occupied.has(k)) {
-        errors.push(`${label} at (${x}, ${y}) overlaps ${occupied.get(k)}; each cell can hold only one object.`);
+        errors.push(translate(
+          `${label} at (${x}, ${y}) overlaps ${occupied.get(k)}; each cell can hold only one object.`,
+          `${label} bei (${x}, ${y}) überschneidet sich mit ${occupied.get(k)}. Pro Feld ist nur ein Objekt erlaubt.`,
+        ));
       } else {
         occupied.set(k, label);
       }
@@ -104,18 +135,33 @@ export function validateLevel(raw) {
   checkList('mice', true);
   checkList('cats', true);
 
-  if (Array.isArray(raw.mice) && raw.mice.length === 0) errors.push('Level needs at least one mouse.');
-  if (Array.isArray(raw.rockets) && raw.rockets.length === 0) errors.push('Level needs at least one rocket.');
+  if (Array.isArray(raw.mice) && raw.mice.length === 0) errors.push(translate(
+    'Level needs at least one mouse.',
+    `Das Level braucht mindestens eine Maus.`,
+  ));
+  if (Array.isArray(raw.rockets) && raw.rockets.length === 0) errors.push(translate(
+    'Level needs at least one rocket.',
+    `Das Level braucht mindestens eine Rakete.`,
+  ));
 
   const inv = raw.arrowInventory;
   if (!isPlainObject(inv)) {
-    errors.push('"arrowInventory" must be an object with up, right, down and left counts.');
+    errors.push(translate(
+      '"arrowInventory" must be an object with up, right, down and left counts.',
+      `"arrowInventory" muss ein Objekt mit Anzahlen für up, right, down und left sein.`,
+    ));
   } else {
     for (const d of DIRECTIONS) {
       if (!isNonNegInt(inv[d])) {
-        errors.push(`arrowInventory.${d} must be a nonnegative integer (got ${JSON.stringify(inv[d])}).`);
+        errors.push(translate(
+          `arrowInventory.${d} must be a nonnegative integer (got ${JSON.stringify(inv[d])}).`,
+          `arrowInventory.${d} muss eine ganze Zahl ab 0 sein (angegeben: ${JSON.stringify(inv[d])}).`,
+        ));
       } else if (inv[d] > 99) {
-        errors.push(`arrowInventory.${d} must be 99 or less.`);
+        errors.push(translate(
+          `arrowInventory.${d} must be 99 or less.`,
+          `arrowInventory.${d} darf höchstens 99 sein.`,
+        ));
       }
     }
   }
@@ -125,12 +171,12 @@ export function validateLevel(raw) {
 }
 
 /** Parse + validate JSON text. */
-export function parseLevelJson(text) {
+export function parseLevelJson(text, translate = englishOnly) {
   let raw;
   try {
     raw = JSON.parse(text);
   } catch (e) {
-    return { ok: false, errors: [`Invalid JSON: ${e.message}`], level: null };
+    return { ok: false, errors: [translate(`Invalid JSON: ${e.message}`, `Ungültiges JSON: ${e.message}`)], level: null };
   }
-  return validateLevel(raw);
+  return validateLevel(raw, translate);
 }

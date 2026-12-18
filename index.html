@@ -4,14 +4,39 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Squeak Launch — a mouse-routing puzzle</title>
+  <meta property="og:title" content="Squeak Launch" />
+  <meta property="og:type" content="website" />
+  <meta property="og:description" content="Place arrows to guide the mice to their rockets before the cats catch them. Solve nine retro puzzles or build your own levels." />
+  <meta property="og:image" content="./squeak-launch-share.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="675" />
+  <meta property="og:image:alt" content="Two orange cats chase three mice toward a rocket under the Squeak Launch title." />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 </head>
 <body>
-  <div id="app">
+  <div id="app" class="at-title">
     <header class="topbar">
       <div class="logo" aria-label="Squeak Launch">SQUEAK<span>LAUNCH</span></div>
+      <button id="language" type="button" aria-label="Switch to German" title="Deutsch">
+        <span lang="en"><svg viewBox="0 0 60 30" aria-hidden="true">
+          <path fill="#012169" d="M0 0h60v30H0z"/>
+          <path stroke="white" stroke-width="6" d="M0 0l60 30M0 30L60 0"/>
+          <path stroke="#c8102e" stroke-width="2" d="M0 0l60 30M0 30L60 0"/>
+          <path stroke="white" stroke-width="10" d="M30 0v30M0 15h60"/>
+          <path stroke="#c8102e" stroke-width="6" d="M30 0v30M0 15h60"/>
+        </svg>EN</span>
+        <span lang="de"><svg viewBox="0 0 60 30" aria-hidden="true">
+          <path d="M0 0h60v10H0z"/><path fill="#d00" d="M0 10h60v10H0z"/><path fill="#ffce00" d="M0 20h60v10H0z"/>
+        </svg>DE</span>
+      </button>
       <div class="mode-badge" id="mode-badge">PLAY MODE</div>
     </header>
+
+    <section id="title-screen" aria-label="Squeak Launch">
+      <img src="/squeak-launch.webp" alt="Squeak Launch" width="1672" height="941" fetchpriority="high" />
+      <button id="enter-game" type="button"><span data-de="Spiel starten">Start Game</span></button>
+    </section>
 
     <main class="layout">
       <section class="stage">
@@ -47,30 +72,37 @@
           <section class="panel">
             <div class="btn-row">
               <button id="btn-start" class="btn primary">Start</button>
-              <button id="btn-reset" class="btn">Reset</button>
-              <button id="btn-clear" class="btn">Clear Arrows</button>
+              <button id="btn-reset" class="btn"><span data-de="Zurücksetzen">Reset</span></button>
+              <button id="btn-clear" class="btn"><span data-de="Pfeile löschen">Clear Arrows</span></button>
             </div>
           </section>
 
           <section class="panel">
-            <h2>Arrows <small>pick one, then click a tile</small></h2>
+            <h2><span><span data-de="Pfeile">Arrows</span></span> <small><span data-de="Auswählen, dann Feld anklicken">pick one, then click a tile</span></small></h2>
             <div class="inventory" id="inventory">
               <button class="arrow-btn" data-tool="up" style="--c: var(--up)"><span class="glyph">▲</span><span class="count" data-count="up">0</span><kbd>1</kbd></button>
               <button class="arrow-btn" data-tool="right" style="--c: var(--right)"><span class="glyph">▶</span><span class="count" data-count="right">0</span><kbd>2</kbd></button>
               <button class="arrow-btn" data-tool="down" style="--c: var(--down)"><span class="glyph">▼</span><span class="count" data-count="down">0</span><kbd>3</kbd></button>
               <button class="arrow-btn" data-tool="left" style="--c: var(--left)"><span class="glyph">◀</span><span class="count" data-count="left">0</span><kbd>4</kbd></button>
-              <button class="arrow-btn eraser" data-tool="eraser" style="--c: var(--bad)"><span class="glyph">✖</span><span class="count">Eraser</span><kbd>E</kbd></button>
+              <button class="arrow-btn eraser" data-tool="eraser" style="--c: var(--bad)"><span class="glyph">✖</span><span class="count"><span data-de="Löscher">Eraser</span></span><kbd>E</kbd></button>
             </div>
           </section>
 
           <section class="panel">
-            <button id="btn-to-editor" class="btn wide accent">Switch to Editor</button>
-            <button id="btn-back-to-editor" class="btn wide accent" hidden>◀ Back to Editor</button>
+            <button id="btn-to-editor" class="btn wide accent"><span data-de="Zum Editor">Switch to Editor</span></button>
+            <button id="btn-back-to-editor" class="btn wide accent" hidden><span data-de="◀ Zurück zum Editor">◀ Back to Editor</span></button>
           </section>
 
           <details class="panel help" open>
-            <summary>How to play</summary>
-            <ul>
+            <summary><span data-de="Spielanleitung">How to play</span></summary>
+            <ul lang="de" hidden>
+              <li>Bring jede <b class="t-mouse">Maus</b> in eine <b class="t-rocket">Rakete</b>.</li>
+              <li>Mäuse laufen alle ¼ Sekunden ein Feld weiter. <b class="t-cat">Katzen</b> sind halb so schnell.</li>
+              <li>Bei Hindernissen drehen sich die Tiere im Uhrzeigersinn. Pfeile lenken Mäuse <i>und</i> Katzen um.</li>
+              <li>Du verlierst, wenn eine Katze eine Maus fängt oder eine Rakete erreicht.</li>
+              <li>Setze die Pfeile vor dem Start. Beim Zurücksetzen bleiben sie liegen.</li>
+            </ul>
+            <ul lang="en">
               <li><b>Goal:</b> get every <b class="t-mouse">mouse</b> into a <b class="t-rocket">rocket</b>.</li>
               <li>Mice step every ¼ s; <b class="t-cat">cats</b> move at half speed.</li>
               <li>Blocked? Creatures turn clockwise. Arrows redirect mice <i>and</i> cats.</li>
@@ -78,11 +110,11 @@
               <li>Place arrows before pressing Start. Reset keeps your arrows.</li>
             </ul>
             <dl class="keys">
-              <dt>1–4</dt><dd>Select ▲ ▶ ▼ ◀</dd>
-              <dt>E</dt><dd>Eraser</dd>
-              <dt>Space</dt><dd>Start / Pause / Resume</dd>
-              <dt>R</dt><dd>Reset</dd>
-              <dt>Right-click</dt><dd>Remove arrow</dd>
+              <dt>1–4</dt><dd><span data-de="▲ ▶ ▼ ◀ wählen">Select ▲ ▶ ▼ ◀</span></dd>
+              <dt>E</dt><dd><span data-de="Löscher">Eraser</span></dd>
+              <dt><span data-de="Leertaste">Space</span></dt><dd><span data-de="Start / Pause / Weiter">Start / Pause / Resume</span></dd>
+              <dt>R</dt><dd><span data-de="Zurücksetzen">Reset</span></dd>
+              <dt><span data-de="Rechtsklick">Right-click</span></dt><dd><span data-de="Pfeil entfernen">Remove arrow</span></dd>
             </dl>
           </details>
         </div>
@@ -92,47 +124,47 @@
           <section class="panel">
             <h2>Palette</h2>
             <div class="palette" id="palette">
-              <button class="tool-btn" data-tool="floor"><span class="swatch sw-floor"></span>Floor / Eraser</button>
-              <button class="tool-btn" data-tool="wall"><span class="swatch sw-wall"></span>Wall</button>
-              <button class="tool-btn" data-tool="rocket"><span class="swatch sw-rocket"></span>Rocket</button>
-              <button class="tool-btn" data-tool="mouse"><span class="swatch sw-mouse"></span>Mouse</button>
+              <button class="tool-btn" data-tool="floor"><span class="swatch sw-floor"></span><span data-de="Boden / Löscher">Floor / Eraser</span></button>
+              <button class="tool-btn" data-tool="wall"><span class="swatch sw-wall"></span><span data-de="Mauer">Wall</span></button>
+              <button class="tool-btn" data-tool="rocket"><span class="swatch sw-rocket"></span><span data-de="Rakete">Rocket</span></button>
+              <button class="tool-btn" data-tool="mouse"><span class="swatch sw-mouse"></span><span data-de="Maus">Mouse</span></button>
               <div class="dir-picker" data-for="mouse" aria-label="Mouse initial direction">
                 <button data-dir="up">▲</button><button data-dir="right">▶</button><button data-dir="down">▼</button><button data-dir="left">◀</button>
               </div>
-              <button class="tool-btn" data-tool="cat"><span class="swatch sw-cat"></span>Cat</button>
+              <button class="tool-btn" data-tool="cat"><span class="swatch sw-cat"></span><span data-de="Katze">Cat</span></button>
               <div class="dir-picker" data-for="cat" aria-label="Cat initial direction">
                 <button data-dir="up">▲</button><button data-dir="right">▶</button><button data-dir="down">▼</button><button data-dir="left">◀</button>
               </div>
             </div>
-            <p class="hint">Click to stamp · drag to paint walls/floor · right-click erases</p>
+            <p class="hint"><span data-de="Klicken zum Setzen · Ziehen für Mauern und Boden · Rechtsklick zum Löschen">Click to stamp · drag to paint walls/floor · right-click erases</span></p>
           </section>
 
           <section class="panel">
             <label class="field">
-              <span>Level name</span>
+              <span><span data-de="Levelname">Level name</span></span>
               <input id="ed-name" type="text" maxlength="60" autocomplete="off" />
             </label>
-            <h2>Starting arrows</h2>
+            <h2><span data-de="Pfeilvorrat">Starting arrows</span></h2>
             <div class="inv-fields">
-              <label style="--c: var(--up)"><span>▲ Up</span><input type="number" min="0" max="99" step="1" data-inv="up" /></label>
-              <label style="--c: var(--right)"><span>▶ Right</span><input type="number" min="0" max="99" step="1" data-inv="right" /></label>
-              <label style="--c: var(--down)"><span>▼ Down</span><input type="number" min="0" max="99" step="1" data-inv="down" /></label>
-              <label style="--c: var(--left)"><span>◀ Left</span><input type="number" min="0" max="99" step="1" data-inv="left" /></label>
+              <label style="--c: var(--up)"><span><span data-de="▲ Hoch">▲ Up</span></span><input type="number" min="0" max="99" step="1" data-inv="up" /></label>
+              <label style="--c: var(--right)"><span><span data-de="▶ Rechts">▶ Right</span></span><input type="number" min="0" max="99" step="1" data-inv="right" /></label>
+              <label style="--c: var(--down)"><span><span data-de="▼ Runter">▼ Down</span></span><input type="number" min="0" max="99" step="1" data-inv="down" /></label>
+              <label style="--c: var(--left)"><span><span data-de="◀ Links">◀ Left</span></span><input type="number" min="0" max="99" step="1" data-inv="left" /></label>
             </div>
           </section>
 
           <section class="panel">
             <div class="btn-grid">
-              <button id="ed-new" class="btn">New Level</button>
-              <button id="ed-test" class="btn primary">Test Level</button>
-              <button id="ed-import" class="btn">Import Level</button>
-              <button id="ed-export" class="btn">Export Level</button>
+              <button id="ed-new" class="btn"><span data-de="Neues Level">New Level</span></button>
+              <button id="ed-test" class="btn primary"><span data-de="Level testen">Test Level</span></button>
+              <button id="ed-import" class="btn"><span data-de="Importieren">Import Level</span></button>
+              <button id="ed-export" class="btn"><span data-de="Exportieren">Export Level</span></button>
             </div>
             <div id="ed-status" class="ed-status"></div>
           </section>
 
           <section class="panel">
-            <button id="btn-to-play" class="btn wide accent">Return to Play</button>
+            <button id="btn-to-play" class="btn wide accent"><span data-de="Zurück zum Spiel">Return to Play</span></button>
           </section>
         </div>
       </aside>
@@ -146,7 +178,7 @@
       <p class="hint" id="json-hint"></p>
       <textarea id="json-text" spellcheck="false" autocomplete="off"></textarea>
       <div id="json-file-row" class="file-row">
-        <label class="btn">Choose JSON file…<input type="file" id="json-file" accept=".json,application/json" hidden /></label>
+        <label class="btn"><span data-de="JSON-Datei wählen…">Choose JSON file…</span><input type="file" id="json-file" accept=".json,application/json" hidden /></label>
         <span id="json-file-name" class="hint"></span>
       </div>
       <ul id="json-errors" class="errors"></ul>
@@ -158,11 +190,11 @@
   <!-- Confirm dialog -->
   <dialog id="confirm-dialog" class="dialog small">
     <form method="dialog" class="dialog-inner">
-      <h2>Discard draft?</h2>
+      <h2><span data-de="Entwurf verwerfen?">Discard draft?</span></h2>
       <p id="confirm-text"></p>
       <div class="btn-row end">
-        <button class="btn" value="cancel">Keep editing</button>
-        <button class="btn danger" value="ok">Discard</button>
+        <button class="btn" value="cancel"><span data-de="Weiter bearbeiten">Keep editing</span></button>
+        <button class="btn danger" value="ok"><span data-de="Verwerfen">Discard</span></button>
       </div>
     </form>
   </dialog>

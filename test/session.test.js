@@ -101,6 +101,9 @@ const SOLUTIONS = {
   4: [[6, 3, 'down'], [9, 0, 'down'], [11, 0, 'left'], [11, 8, 'up']],
   5: [[9, 5, 'up'], [5, 8, 'up'], [7, 6, 'up'], [7, 4, 'left']],
   6: [[0, 6, 'right'], [11, 1, 'left'], [2, 0, 'down'], [7, 1, 'down']],
+  7: [[3, 0, 'down'], [3, 8, 'up'], [1, 4, 'left'], [10, 4, 'right']],
+  8: [[8, 8, 'up'], [3, 6, 'down'], [5, 8, 'left'], [6, 6, 'up']],
+  9: [[3, 4, 'down'], [8, 4, 'up'], [4, 4, 'right'], [7, 4, 'left']],
 };
 
 for (const [n, arrows] of Object.entries(SOLUTIONS)) {

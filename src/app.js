@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 // Application controller: owns mode, play session and editor draft; UI and scene call into it.
 import { validateLevel, createEmptyLevel } from './core/level.js';
 import { PlaySession, PlayState } from './core/session.js';
@@ -17,7 +18,7 @@ export class App {
     this.playtest = false; // true when the session is a copy of the editor draft
     this.session = null;
     this.playTool = 'up';
-    this.editor = new EditorState(createEmptyLevel('My Level'));
+    this.editor = new EditorState(createEmptyLevel(t('My Level')));
     this.editorTool = 'wall';
     this.editorDirection = { mouse: 'right', cat: 'left' };
     this.painting = null; // { tool } while dragging in the editor
@@ -207,7 +208,7 @@ export class App {
   }
 
   newLevel() {
-    this.editor.load(createEmptyLevel('My Level'));
+    this.editor.load(createEmptyLevel(t('My Level')));
     this.playSfx('level');
     this.refresh();
   }
